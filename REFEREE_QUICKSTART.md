@@ -1,23 +1,71 @@
 # Referee Quickstart
 
-This is the 10-minute path to check that the core experiment package is real.
+## Offline verification from a clean checkout
+
+Run from the repository root with Python 3.12 and Make. Set up a fresh
+environment first. Installing dependencies requires network access unless
+you already have the packages locally.
 
 ```bash
-PYTHONPATH=src python3 -m pytest -q
-PYTHONPATH=src python3 scripts/run_all.py --quick --jobs 8
-PYTHONPATH=src python3 scripts/fit_lobster_hawkes.py --skip-panel --validate-estimator
-PYTHONPATH=src python3 scripts/fit_lobster_hawkes.py --skip-panel --diagnostic-max-events 30000 --diagnostics
-PYTHONPATH=src python3 scripts/fit_binance_hawkes.py --symbols BTCUSDT ETHUSDT SOLUSDT --dates 2024-01-15 2024-04-15 2024-07-15 --max-events 60000
-PYTHONPATH=src python3 scripts/replay_lobster_top_of_book.py --mode both --levels 1 --max-events 80000
-PYTHONPATH=src python3 scripts/replay_lobster_top_of_book.py --mode depth-quote --levels 10 --max-events 80000
-PYTHONPATH=src python3 scripts/replay_lobster_top_of_book.py --mode depth-priority --levels 10 --max-events 80000
-PYTHONPATH=src python3 scripts/replay_lobster_top_of_book.py --mode depth-priority-sensitivity --levels 10 --max-events 80000
-PYTHONPATH=src python3 scripts/replay_lobster_deepest_public.py --levels 50 --max-events 200000
-PYTHONPATH=src python3 scripts/audit_lobster_orderbook_reconstruction.py --levels 10 --max-events 80000 --compare-every 10 --reanchor-every-events 100
-PYTHONPATH=src python3 scripts/benchmark_m_series.py --max-workers 16
+python3 -m venv .venv
+source .venv/bin/activate
+python3 -m pip install -r requirements.txt
 ```
 
-Then inspect:
+With the environment active, these checks run without downloads or raw
+market data. They leave the published tables and figures in `results/` intact.
+
+```bash
+make test
+PYTHONPATH=src python3 scripts/run_all.py --quick --jobs 2 --results .verify-offline
+PYTHONPATH=src python3 scripts/fit_lobster_hawkes.py --skip-panel --validate-estimator --results .verify-offline
+```
+
+The quick run uses a reduced simulation grid. Check
+`.verify-offline/tables/scaling_exponent_fits.csv` and
+`.verify-offline/tables/policy_stress_metrics.csv`. The last command checks
+the univariate and marked estimators on synthetic events. Its tables are
+`.verify-offline/tables/lobster_hawkes_estimator_validation.csv` and
+`.verify-offline/tables/lobster_marked_hawkes_estimator_validation.csv`.
+
+## External market-data reproduction
+
+Read [Data availability](DATA_AVAILABILITY.md) before fetching data.
+Raw LOBSTER and Binance files are excluded from Git. Only download samples
+you have permission to use. These targets write to `results/` and can
+replace committed outputs.
+
+First acquire the inputs with network access. If the fetch fails, stop here.
+For individual downloads or to check the expected tickers, depths and dates,
+see [Public data sanity checks](README_REPRODUCE.md#public-data-sanity-checks).
+
+```bash
+make data
+```
+
+This fetches level-1 and level-10 LOBSTER samples into `data/raw/lobster/`,
+crypto depth samples and Binance aggregate trades into their respective
+directories under `data/raw/`. The Binance fits read `data/raw/binance/aggTrades/`.
+
+Once the inputs are available, run the Hawkes diagnostics, then the LOBSTER
+replays and reconstruction audit. Even with `--skip-panel`, the LOBSTER
+`--diagnostics` flag reads market data.
+
+```bash
+make hawkes
+make replay
+make reconstruct
+```
+
+For the optional level-50 replay, `make deepest-replay` first downloads the
+AAPL and MSFT samples and then runs the replay. The separate hardware
+benchmark (`make benchmark`) needs no market data and rewrites the benchmark
+tables and `paper/m_series_optimization_report.md`.
+
+## Committed outputs
+
+You can inspect these files directly, including the empirical results,
+without running either workflow.
 
 - `results/tables/scaling_exponent_fits.csv`
 - `results/tables/spectral_gap_ablation_fits.csv`

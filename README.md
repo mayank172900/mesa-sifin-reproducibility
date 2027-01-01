@@ -1,9 +1,12 @@
 # MESA Criticality Experiments
 
-This folder contains the local research package for MESA: criticality, phase
-transitions, and robust control in Hawkes-driven limit order books.
+[Preprint on Zenodo](https://zenodo.org/records/20341461) · [Full text and appendix](mesa_sifin_ssrn_source_bundle/mesa_sifin_ssrn_full.pdf) · [Referee quickstart](REFEREE_QUICKSTART.md)
 
-The current code focuses on a defensible first paper:
+This repository accompanies *Structural Hawkes Ambiguity in Near-Critical
+Market Making*. It contains the simulations, empirical diagnostics and
+derived results for the study of robust control in Hawkes-driven limit order books.
+
+The experiments cover
 
 - rigorous minimal-model tests of the repaired scaling laws:
   relative critical-slack ambiguity gives
@@ -45,40 +48,22 @@ DATA_AVAILABILITY.md            What data is and is not included
 ```
 
 The SSRN version is titled "Structural Hawkes Ambiguity in Near-Critical
-Market Making"; `mesa_sifin_ssrn_full.pdf` is its main text followed by the
-appendix. `paper/mesa_sifin_manuscript.pdf` is a separate manuscript build
+Market Making". The [combined PDF](mesa_sifin_ssrn_source_bundle/mesa_sifin_ssrn_full.pdf) includes the appendix. `paper/mesa_sifin_manuscript.pdf` is a separate manuscript build
 titled "Structural Ambiguity Amplification in Near-Critical Hawkes Market
 Making". `configs/default.json` is not read by the scripts; run settings come
 from `ExperimentConfig` in `src/mesa/experiments.py`.
 
-Run everything:
+## Verification and reproduction
 
-```bash
-PYTHONPATH=src python3 scripts/run_all.py --quick --jobs 8
-```
+Start with the [offline checks](REFEREE_QUICKSTART.md#offline-verification-from-a-clean-checkout)
+to run the tests, a small simulation grid and synthetic estimator validation
+without changing the published results.
 
-Run tests:
-
-```bash
-PYTHONPATH=src pytest
-```
-
-Benchmark local Apple Silicon/M-series throughput:
-
-```bash
-PYTHONPATH=src python3 scripts/benchmark_m_series.py --max-workers 16
-```
-
-Outputs are written under `results/`.
-
-Public-data calibration diagnostics:
-
-```bash
-PYTHONPATH=src python3 scripts/fit_lobster_hawkes.py --skip-panel --validate-estimator
-PYTHONPATH=src python3 scripts/fit_lobster_hawkes.py --skip-panel --diagnostic-max-events 30000 --diagnostics
-PYTHONPATH=src python3 scripts/fetch_binance_aggtrades.py --symbols BTCUSDT ETHUSDT SOLUSDT --dates 2024-01-15 2024-04-15 2024-07-15
-PYTHONPATH=src python3 scripts/fit_binance_hawkes.py --symbols BTCUSDT ETHUSDT SOLUSDT --dates 2024-01-15 2024-04-15 2024-07-15 --max-events 60000
-```
+Raw market data is excluded. Read [Data availability](DATA_AVAILABILITY.md)
+and follow the [acquisition and replay steps](REFEREE_QUICKSTART.md#external-market-data-reproduction)
+before running the LOBSTER or Binance diagnostics. The
+[reproduction guide](README_REPRODUCE.md) lists the full experiments,
+benchmark commands and outputs.
 
 Paper-facing artifacts:
 
